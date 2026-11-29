@@ -776,33 +776,148 @@
     return user;
   }
 
+  const SupaAuth = {
+    async signInWithPassword(email, password) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.access_token) return { ok: true, user: data.user, accessToken: data.access_token };
+        return { ok: false, status: res.status, error: data?.error_description || data?.msg || data?.message || '' };
+      } catch (_) {
+        return { ok: false, status: 0, error: '' };
+      }
+    },
+
+    async signUp(email, password, meta = {}) {
+      try {
+        const redirectTo = new URL('login.html', window.location.href).href;
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({ email, password, data: meta, options: { emailRedirectTo: redirectTo } })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return { ok: true, data };
+        return { ok: false, status: res.status, error: data?.msg || data?.error_description || data?.message || '' };
+      } catch (_) {
+        return { ok: false, status: 0, error: '' };
+      }
+    },
+
+    async resetPasswordForEmail(email) {
+      try {
+        const redirectTo = new URL('login.html', window.location.href).href;
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({ email, redirect_to: redirectTo })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return { ok: true };
+        return { ok: false, error: data?.msg || data?.error_description || data?.message || 'Could not send reset email.' };
+      } catch (_) {
+        return { ok: false, error: 'Network error while sending reset email.' };
+      }
+    },
+
+    async updatePassword(accessToken, newPassword) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: 'PUT',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${accessToken}`,
+            'content-type': 'application/json'
+          },
+          body: JSON.stringify({ password: newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return { ok: true, user: data };
+        return { ok: false, error: data?.msg || data?.error_description || data?.message || 'Could not update password.' };
+      } catch (_) {
+        return { ok: false, error: 'Network error while updating password.' };
+      }
+    }
+  };
+
   async function loginAccount(identifier, password = '') {
     const clean = String(identifier || '').trim();
     const pass = String(password || '');
     if (!clean) return { ok: false, error: isAr() ? 'أدخل البريد الإلكتروني أو اسم المستخدم.' : 'Please enter your email or username.' };
-
-    if (isAdminHandle(clean) || isAdminEmail(clean)) {
-      let adminAcc = accounts.find((a) => isAdminHandle(a.username));
-      if (!adminAcc) { adminAcc = { ...defaultAccounts[0] }; accounts.unshift(adminAcc); }
-      if (adminAcc.pwHash && pass) {
-        const h = await hashPassword(pass);
-        if (h !== adminAcc.pwHash) return { ok: false, error: isAr() ? 'كلمة المرور غير صحيحة.' : 'Incorrect password.' };
-      }
-      return { ok: true, user: activateLeaderAccount() };
-    }
+    if (!pass) return { ok: false, error: isAr() ? 'يرجى إدخال كلمة المرور.' : 'Please enter your password.' };
 
     if (typeof HubSync !== 'undefined') await HubSync.pullKV().catch(() => {});
 
+    const isLeaderAttempt = isAdminHandle(clean) || isAdminEmail(clean);
     const q = clean.toLowerCase().replace(/^@/, '');
-    const found = accounts.find((a) =>
-      (a.email && a.email.toLowerCase() === q) || a.username.toLowerCase() === q || a.name.toLowerCase() === q
-    );
-    if (!found) {
-      return { ok: false, error: isAr() ? 'الحساب غير موجود — انتقل إلى Sign Up لإنشاء حساب جديد.' : 'Account not found. Switch to Sign Up to create an account.' };
+    let found = isLeaderAttempt
+      ? accounts.find((a) => isAdminHandle(a.username))
+      : accounts.find((a) => (a.email && a.email.toLowerCase() === q) || a.username.toLowerCase() === q);
+
+    if (isLeaderAttempt && !found) {
+      found = { ...defaultAccounts[0] };
+      accounts.unshift(found);
     }
-    if (found.pwHash) {
-      if (!pass) return { ok: false, error: isAr() ? 'يرجى إدخال كلمة المرور.' : 'Please enter your password.' };
-      if ((await hashPassword(pass)) !== found.pwHash) return { ok: false, error: isAr() ? 'كلمة المرور غير صحيحة.' : 'Incorrect password.' };
+
+    const emailToCheck = isLeaderAttempt
+      ? ADMIN_EMAIL
+      : (found?.email || (clean.includes('@') ? clean.toLowerCase() : ''));
+
+    // 1. Verify against real Supabase Auth first whenever an email is available
+    if (emailToCheck && emailToCheck.includes('@')) {
+      const supaRes = await SupaAuth.signInWithPassword(emailToCheck, pass);
+      if (supaRes.ok) {
+        const newHash = await hashPassword(pass);
+        if (isLeaderAttempt || isAdminEmail(emailToCheck)) {
+          const leader = activateLeaderAccount();
+          leader.pwHash = newHash;
+          write(ACCOUNT_KEY, accounts);
+          if (typeof HubSync !== 'undefined') HubSync.push('account_register', { account: leader });
+          return { ok: true, user: leader };
+        }
+        if (found) {
+          found.pwHash = newHash;
+          write(ACCOUNT_KEY, accounts);
+          if (typeof HubSync !== 'undefined') HubSync.push('account_register', { account: found });
+          return { ok: true, user: activateAccountSession(found) };
+        }
+        const meta = supaRes.user?.user_metadata || {};
+        const created = await signUpAccount({
+          name: meta.full_name || meta.name || emailToCheck.split('@')[0],
+          email: emailToCheck,
+          password: pass,
+          group: meta.group || 'Group 221 A',
+          provider: 'email'
+        });
+        return created;
+      }
+    }
+
+    // 2. Fallback strictly to stored pwHash (NEVER allow passwordless or empty-hash login!)
+    if (!found) {
+      return { ok: false, error: isAr() ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Invalid email/username or password.' };
+    }
+
+    if (!found.pwHash) {
+      return {
+        ok: false,
+        error: isAr()
+          ? 'لم يتم تعيين كلمة مرور لهذا الحساب بعد (مرتبط بجوجل/السوشيال). سجّل الدخول عبر Google أو اضغط "نسيت كلمة المرور؟" لتعيين كلمة مرور عبر البريد.'
+          : 'No password is set for this account yet (linked with Google/Social). Sign in with Google, or click "Forgot password?" to set one via email.'
+      };
+    }
+
+    const enteredHash = await hashPassword(pass);
+    if (enteredHash !== found.pwHash) {
+      return { ok: false, error: isAr() ? 'كلمة المرور غير صحيحة.' : 'Incorrect password.' };
+    }
+
+    if (isLeaderAttempt) {
+      return { ok: true, user: activateLeaderAccount() };
     }
     return { ok: true, user: activateAccountSession(found) };
   }
@@ -863,6 +978,9 @@
       bio: `Human Medicine Year 2 · ${group || 'Group 221 A'}`, avatar: initials, flair: '🩺', status: 'online',
       avatarImage: avatarImage || '', coverImage: ''
     };
+    if (provider === 'email' && cleanEmail && pass.length >= 6) {
+      SupaAuth.signUp(cleanEmail, pass, { full_name: cleanName, group: user.group }).catch(() => {});
+    }
     accounts.push(user);
     write(ACCOUNT_KEY, accounts);
     activateAccountSession(user);
@@ -897,7 +1015,16 @@
     if (!hash.includes('access_token=')) return false;
     const params = new URLSearchParams(hash.replace(/^#/, ''));
     const accessToken = params.get('access_token');
+    const authType = params.get('type') || '';
     if (!accessToken) return false;
+    if (authType === 'recovery') {
+      window.__dr221RecoveryToken = accessToken;
+      try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      if (typeof window.__dr221OpenRecoveryMode === 'function') {
+        window.__dr221OpenRecoveryMode(accessToken);
+      }
+      return true;
+    }
     try {
       const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
@@ -3156,7 +3283,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v33') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v34') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -3592,6 +3719,7 @@
           </div>
 
           <div id="authErrorBox" class="auth-error-msg" style="margin-bottom:12px"></div>
+          <div id="authSuccessBox" class="auth-success-msg" style="margin-bottom:12px"></div>
 
           <form id="loginAccountForm" style="display:grid;gap:13px">
             <div class="form-field">
@@ -3600,15 +3728,49 @@
             </div>
 
             <div class="form-field">
-              <label for="loginPassword">Password</label>
+              <div class="auth-label-row">
+                <label for="loginPassword" style="margin:0">Password</label>
+                <button type="button" class="auth-forgot-link" id="openForgotBtn">${isAr() ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</button>
+              </div>
               <div class="auth-pass-wrap">
-                <input class="input" id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password">
+                <input class="input" id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" required>
                 <button type="button" class="auth-pass-eye" data-toggle-pass="loginPassword" aria-label="Show password">${icon('eye')}</button>
               </div>
             </div>
 
             <button class="btn btn-primary" type="submit" id="loginSubmitBtn" style="height:45px;margin-top:2px">
               Log In ${icon('arrow')}
+            </button>
+          </form>
+
+          <form id="forgotPasswordForm" class="auth-sub-panel">
+            <div class="form-field">
+              <label for="forgotEmailInput">${isAr() ? 'أدخل بريدك الإلكتروني لاستعادة كلمة المرور' : 'Enter your account email'}</label>
+              <input class="input" id="forgotEmailInput" type="email" placeholder="name@example.com" autocomplete="email" required>
+            </div>
+            <button class="btn btn-primary" type="submit" id="forgotSubmitBtn" style="height:45px">
+              ${isAr() ? 'إرسال رابط إعادة التعيين' : 'Send Reset Link'} ${icon('arrow')}
+            </button>
+            <button type="button" class="auth-back-link" id="backToLoginFromForgot">← ${isAr() ? 'العودة لتسجيل الدخول' : 'Back to Log In'}</button>
+          </form>
+
+          <form id="resetPasswordForm" class="auth-sub-panel">
+            <div class="form-field">
+              <label for="newResetPassword">${isAr() ? 'كلمة المرور الجديدة' : 'New Password'}</label>
+              <div class="auth-pass-wrap">
+                <input class="input" id="newResetPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="auth-pass-eye" data-toggle-pass="newResetPassword" aria-label="Show password">${icon('eye')}</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="confirmResetPassword">${isAr() ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password'}</label>
+              <div class="auth-pass-wrap">
+                <input class="input" id="confirmResetPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="auth-pass-eye" data-toggle-pass="confirmResetPassword" aria-label="Show password">${icon('eye')}</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit" id="resetPassSubmitBtn" style="height:45px">
+              ${isAr() ? 'حفظ كلمة المرور الجديدة' : 'Save New Password'} ${icon('check')}
             </button>
           </form>
 
@@ -3681,21 +3843,126 @@
 
     const updateModeGlide = setupHorizontalGlide($('#authModeTabs'), '[data-auth-mode]');
     const errBox = $('#authErrorBox');
+    const okBox = $('#authSuccessBox');
     const showAuthErr = (msg) => {
+      if (okBox && msg) okBox.classList.remove('show');
       if (!errBox) return;
       errBox.textContent = msg || '';
       errBox.classList.toggle('show', Boolean(msg));
     };
+    const showAuthOk = (msg) => {
+      if (errBox && msg) errBox.classList.remove('show');
+      if (!okBox) return;
+      okBox.textContent = msg || '';
+      okBox.classList.toggle('show', Boolean(msg));
+    };
 
     const setMode = (mode) => {
       showAuthErr('');
+      showAuthOk('');
       $$('[data-auth-mode]').forEach((b) => b.classList.toggle('active', b.dataset.authMode === mode));
+      $('#authModeTabs').style.display = (mode === 'forgot' || mode === 'recovery') ? 'none' : 'grid';
       $('#loginAccountForm').style.display = mode === 'login' ? 'grid' : 'none';
       $('#signUpAccountForm').style.display = mode === 'signup' ? 'grid' : 'none';
-      updateModeGlide(true);
+      $('#forgotPasswordForm')?.classList.toggle('show', mode === 'forgot');
+      $('#resetPasswordForm')?.classList.toggle('show', mode === 'recovery');
+      if (mode === 'login' || mode === 'signup') {
+        requestAnimationFrame(() => updateModeGlide(true));
+      }
     };
 
+    window.__dr221OpenRecoveryMode = (token) => {
+      window.__dr221RecoveryToken = token;
+      setMode('recovery');
+      showAuthOk(isAr() ? 'تم التحقق من الرابط — اكتب كلمة المرور الجديدة الآن.' : 'Link verified — enter your new password below.');
+    };
+
+    if (window.__dr221RecoveryToken) {
+      window.__dr221OpenRecoveryMode(window.__dr221RecoveryToken);
+    }
+
     $$('[data-auth-mode]').forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.authMode)));
+
+    $('#openForgotBtn')?.addEventListener('click', () => {
+      const typed = ($('#loginIdentifier')?.value || '').trim();
+      if (typed.includes('@') && $('#forgotEmailInput')) $('#forgotEmailInput').value = typed;
+      setMode('forgot');
+    });
+
+    $('#backToLoginFromForgot')?.addEventListener('click', () => setMode('login'));
+
+    $('#forgotPasswordForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthErr('');
+      showAuthOk('');
+      const email = ($('#forgotEmailInput')?.value || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showAuthErr(isAr() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
+        return;
+      }
+      const btn = $('#forgotSubmitBtn');
+      if (btn) btn.disabled = true;
+      const res = await SupaAuth.resetPasswordForEmail(email);
+      if (btn) btn.disabled = false;
+      if (!res.ok) {
+        showAuthErr(res.error);
+        return;
+      }
+      showAuthOk(isAr()
+        ? `تم إرسال رابط إعادة تعيين كلمة المرور إلى ${email}. افتح بريدك (وتأكد من الرسائل غير المرغوب فيها Spam) واضغط على الرابط.`
+        : `Password reset link sent to ${email}. Check your inbox (and Spam folder) and click the link to set a new password.`);
+    });
+
+    $('#resetPasswordForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthErr('');
+      const p1 = ($('#newResetPassword')?.value || '');
+      const p2 = ($('#confirmResetPassword')?.value || '');
+      if (p1.length < 6) {
+        showAuthErr(isAr() ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Password must be at least 6 characters.');
+        return;
+      }
+      if (p1 !== p2) {
+        showAuthErr(isAr() ? 'كلمتا المرور غير متطابقتين.' : 'Passwords do not match.');
+        return;
+      }
+      const token = window.__dr221RecoveryToken;
+      if (!token) {
+        showAuthErr(isAr() ? 'انتهت صلاحية رابط الاستعادة، اطلب رابطاً جديداً.' : 'Reset link expired. Please request a new link.');
+        return;
+      }
+      const btn = $('#resetPassSubmitBtn');
+      if (btn) btn.disabled = true;
+      const res = await SupaAuth.updatePassword(token, p1);
+      if (btn) btn.disabled = false;
+      if (!res.ok) {
+        showAuthErr(res.error);
+        return;
+      }
+      const updatedEmail = String(res.user?.email || '').toLowerCase();
+      if (updatedEmail) {
+        await HubSync.pullKV().catch(() => {});
+        const newHash = await hashPassword(p1);
+        if (isAdminEmail(updatedEmail)) {
+          let adminAcc = accounts.find((a) => isAdminHandle(a.username));
+          if (!adminAcc) { adminAcc = { ...defaultAccounts[0] }; accounts.unshift(adminAcc); }
+          adminAcc.pwHash = newHash;
+          write(ACCOUNT_KEY, accounts);
+          await HubSync.push('account_register', { account: adminAcc });
+        } else {
+          const acc = accounts.find((a) => a.email && a.email.toLowerCase() === updatedEmail);
+          if (acc) {
+            acc.pwHash = newHash;
+            write(ACCOUNT_KEY, accounts);
+            await HubSync.push('account_register', { account: acc });
+          }
+        }
+      }
+      window.__dr221RecoveryToken = '';
+      setMode('login');
+      if (updatedEmail && $('#loginIdentifier')) $('#loginIdentifier').value = updatedEmail;
+      showAuthOk(isAr() ? 'تم تحديث كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.' : 'Password updated successfully! You can log in now.');
+    });
 
     $$('[data-toggle-pass]').forEach((btn) => btn.addEventListener('click', () => {
       const inp = $(`#${btn.dataset.togglePass}`);
@@ -3705,7 +3972,9 @@
 
     $('#loginLangBtn')?.addEventListener('click', () => {
       toggleSiteLanguage();
+      if ($('#openForgotBtn')) $('#openForgotBtn').textContent = isAr() ? 'نسيت كلمة المرور؟' : 'Forgot password?';
       requestAnimationFrame(() => updateModeGlide(false));
+      setTimeout(() => updateModeGlide(false), 140);
     });
 
     $('#loginAccountForm')?.addEventListener('submit', async (e) => {
@@ -5701,14 +5970,21 @@
         `;
       }).join('');
 
-      $$('[data-open-subject]').forEach((btn) => btn.addEventListener('click', () => {
-        activeMaterialSubject = btn.dataset.openSubject;
-        if ($('#uploadSubject')) {
-          $('#uploadSubject').value = activeMaterialSubject;
-          syncCustomSelectDisplay($('#uploadSubject'));
+      $$('[data-open-subject]', foldersEl).forEach((btn, idx) => {
+        if (getPrefs().motion !== false) {
+          btn.style.setProperty('--mat-delay', `${Math.min(idx * 26, 260)}ms`);
+          btn.classList.add('mat-anim-in');
+          btn.addEventListener('animationend', () => btn.classList.remove('mat-anim-in'), { once: true });
         }
-        renderMaterials();
-      }));
+        btn.addEventListener('click', () => {
+          activeMaterialSubject = btn.dataset.openSubject;
+          if ($('#uploadSubject')) {
+            $('#uploadSubject').value = activeMaterialSubject;
+            syncCustomSelectDisplay($('#uploadSubject'));
+          }
+          renderMaterials();
+        });
+      });
       return;
     }
 
@@ -5720,6 +5996,11 @@
     }
     foldersEl.style.display = 'none';
     folderViewEl.style.display = 'block';
+    if (getPrefs().motion !== false) {
+      folderViewEl.classList.remove('folder-view-enter');
+      void folderViewEl.offsetWidth;
+      folderViewEl.classList.add('folder-view-enter');
+    }
     backBtn.style.display = 'inline-flex';
     $('#materialViewTitle').textContent = course.name;
     $('#materialCount').textContent = `${items.length} file${items.length === 1 ? '' : 's'} in ${course.name}`;
@@ -6031,6 +6312,13 @@
       hydrateLocalThumbnails(listEl);
     }
 
+    if (getPrefs().motion !== false) {
+      $$('.material-file-card, .material-row', listEl).slice(0, 18).forEach((card, idx) => {
+        card.style.setProperty('--mat-delay', `${Math.min(idx * 28, 280)}ms`);
+        card.classList.add('mat-anim-in');
+        card.addEventListener('animationend', () => card.classList.remove('mat-anim-in'), { once: true });
+      });
+    }
     $$('[data-mat-preview]', listEl).forEach((b) => b.addEventListener('click', () => openMaterialPreview(b.dataset.matPreview)));
     $$('[data-mat-share]', listEl).forEach((b) => b.addEventListener('click', () => {
       const item = getAllMaterials().find((x) => x.id === b.dataset.matShare);

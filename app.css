@@ -6928,3 +6928,177 @@ a,
     border-radius: 18px !important;
   }
 }
+
+/* ==========================================================================
+   v34 — STRICT AUTH UI, FORGOT PASSWORD, STUDY DB MOTION & MOBILE CLEANUP
+   ========================================================================== */
+
+/* 1. Login Page — Forgot Password Link, Success Banner & Clean Language Pill */
+.auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-forgot-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.auth-forgot-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.auth-success-msg {
+  display: none;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  color: #34d399;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+[data-theme="frosted-light"] .auth-success-msg {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.auth-success-msg.show {
+  display: block;
+}
+
+.auth-sub-panel {
+  display: none;
+  gap: 13px;
+  animation: matCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-sub-panel.show {
+  display: grid;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 0 0;
+}
+
+.auth-back-link:hover {
+  color: var(--ink);
+}
+
+/* Fix Login Language Button: always crisp rounded pill, never square or stretched */
+#loginLangBtn.lang-toggle-btn {
+  border-radius: 999px !important;
+  width: auto !important;
+  min-width: 56px !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.74rem !important;
+  flex-shrink: 0 !important;
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 2. Study Database Smooth Staggered Animations (Folders, Files, Search, View Switch) */
+@keyframes matCardIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mat-anim-in {
+  animation: matCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--mat-delay, 0ms);
+}
+
+.folder-view-enter {
+  animation: matCardIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3. Mobile-Only Precision Cleanup (Keep Laptop/Desktop 100% Untouched!) */
+@media (max-width: 820px) {
+  /* Hide ECG heartbeat wave on mobile so it NEVER overlaps text or pills */
+  .ov-ecg-bg {
+    display: none !important;
+  }
+
+  /* Stop pulsing sonar ring from bleeding into adjacent boxes/pills on mobile */
+  .live-dot::after {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .live-dot {
+    width: 7px !important;
+    height: 7px !important;
+    margin-right: 5px !important;
+    box-shadow: 0 0 6px rgba(52, 199, 89, 0.55) !important;
+    flex: none !important;
+  }
+
+  .ov-live-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .ov-live-meta .pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+  }
+
+  .mobile-live-strip {
+    gap: 8px !important;
+    padding: 9px 12px !important;
+  }
+
+  .mobile-live-strip-left {
+    gap: 7px !important;
+    padding-left: 2px;
+  }
+
+  /* Clean, compact login brand header on mobile */
+  .auth-brand-top {
+    margin-bottom: 18px !important;
+    gap: 10px !important;
+  }
+
+  .auth-brand-top .sidebar-brand {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+[data-motion="off"] .mat-anim-in,
+[data-motion="off"] .folder-view-enter {
+  animation: none !important;
+}
