@@ -6544,3 +6544,230 @@ html[data-blur-zero="1"] .qa-thread-card {
 [data-motion="off"] .kinetic-ripple {
   display: none !important;
 }
+
+/* ==========================================================================
+   v32 — LIVING KINETIC MOTION PACK (60fps GPU-Only Continuous Animations)
+   Floating Particles · Live ECG Wave · Flowing Beams · 3D Tilt · Scroll Reveal
+   ========================================================================== */
+
+/* 1. Third Aurora Orb + Floating Micro-Light Particles in Ambient Backdrop */
+.ambient-aurora-c {
+  width: min(520px, 74vw);
+  height: min(520px, 74vw);
+  top: 38%;
+  left: 44%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, transparent 64%);
+  animation: auroraDriftC 26s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDriftC {
+  0%   { transform: translate3d(-40px, 30px, 0) scale(0.95); }
+  50%  { transform: translate3d(45px, -35px, 0) scale(1.1); }
+  100% { transform: translate3d(-25px, -50px, 0) scale(1.02); }
+}
+
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-mote {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.85) 0%, rgba(96, 165, 250, 0) 70%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: moteFloatUp var(--mote-dur, 16s) linear var(--mote-delay, 0s) infinite;
+}
+
+[data-theme="emerald"] .ambient-mote {
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.85) 0%, rgba(52, 211, 153, 0) 70%);
+}
+
+[data-theme="frosted-light"] .ambient-mote {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.45) 0%, rgba(37, 99, 235, 0) 70%);
+}
+
+.ambient-mote:nth-child(1) { left: 10%; width: 5px; height: 5px; --mote-dur: 17s; --mote-delay: -2s; --mote-drift: 28px; }
+.ambient-mote:nth-child(2) { left: 26%; width: 4px; height: 4px; --mote-dur: 21s; --mote-delay: -9s; --mote-drift: -24px; }
+.ambient-mote:nth-child(3) { left: 45%; width: 6px; height: 6px; --mote-dur: 19s; --mote-delay: -5s; --mote-drift: 34px; }
+.ambient-mote:nth-child(4) { left: 64%; width: 4px; height: 4px; --mote-dur: 23s; --mote-delay: -14s; --mote-drift: -30px; }
+.ambient-mote:nth-child(5) { left: 80%; width: 5px; height: 5px; --mote-dur: 16s; --mote-delay: -7s; --mote-drift: 22px; }
+.ambient-mote:nth-child(6) { left: 92%; width: 4px; height: 4px; --mote-dur: 20s; --mote-delay: -11s; --mote-drift: -20px; }
+
+@keyframes moteFloatUp {
+  0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  12%  { opacity: 0.65; }
+  82%  { opacity: 0.45; }
+  100% { transform: translate3d(var(--mote-drift, 20px), -108vh, 0) scale(1.15); opacity: 0; }
+}
+
+/* 2. Animated Top Energy Beam on Hero Card & Login Card */
+.ov-live-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 25%, #38bdf8 50%, var(--accent-2) 75%, transparent 100%);
+  background-size: 200% 100%;
+  opacity: 0.9;
+  pointer-events: none;
+  animation: beamSlide 4.5s linear infinite;
+}
+
+.auth-single-card::before {
+  background-size: 220% 100% !important;
+  animation: beamSlide 4s linear infinite;
+}
+
+@keyframes beamSlide {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 3. Live Animated Medical ECG Pulse Wave inside Hero Card */
+.ov-ecg-bg {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  width: 190px;
+  height: 46px;
+  pointer-events: none;
+  opacity: 0.24;
+  z-index: 0;
+}
+
+.ov-ecg-bg path {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: ecgDrawLoop 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ecgDrawLoop {
+  0%   { stroke-dashoffset: 280; opacity: 0.2; }
+  15%  { opacity: 0.95; }
+  65%  { stroke-dashoffset: 0; opacity: 0.9; }
+  88%  { stroke-dashoffset: -280; opacity: 0.15; }
+  100% { stroke-dashoffset: -280; opacity: 0; }
+}
+
+/* 4. Flowing Liquid Shimmer inside Progress Bar */
+.ov-hero-progress-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.ov-hero-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: translate3d(-100%, 0, 0);
+  animation: barShimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes barShimmer {
+  0%   { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(200%, 0, 0); }
+}
+
+/* 5. Organic Breathing Levitation on Shortcut Icons (Staggered Phases) */
+.ov-quick-shortcuts .ov-shortcut-icon {
+  animation: iconBreatheFloat 4.2s ease-in-out infinite;
+}
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(2) .ov-shortcut-icon { animation-delay: 0.6s; }
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(3) .ov-shortcut-icon { animation-delay: 1.2s; }
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(4) .ov-shortcut-icon { animation-delay: 1.8s; }
+
+@keyframes iconBreatheFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -3px, 0); }
+}
+
+/* 6. Luminous Diagonal Sheen Sweep on Primary Buttons */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 50%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: btnSheenAuto 5.5s ease-in-out infinite;
+}
+
+@keyframes btnSheenAuto {
+  0%, 72% { transform: translate3d(-40%, 0, 0) skewX(-22deg); opacity: 0; }
+  80%     { opacity: 1; }
+  100%    { transform: translate3d(420%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+/* 7. Smooth 3D Magnetic Tilt State (Desktop Hover) */
+.kinetic-tilt-active {
+  will-change: transform;
+  transition: transform 0.12s ease-out, border-color 0.2s ease, box-shadow 0.24s ease !important;
+}
+
+/* 8. Scroll-Triggered Reveal Animation */
+.scroll-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+}
+
+.scroll-reveal-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 9. Subtle Floating Glow on Active Sidebar & Dock Icons */
+.sidebar-nav .nav-link.active .icon,
+.mobile-dock a.active .icon {
+  filter: drop-shadow(0 0 6px var(--accent-soft));
+}
+
+/* Respect Motion OFF & System Reduced Motion */
+[data-motion="off"] .ambient-aurora-c,
+[data-motion="off"] .ambient-mote,
+[data-motion="off"] .ov-live-card::after,
+[data-motion="off"] .auth-single-card::before,
+[data-motion="off"] .ov-ecg-bg path,
+[data-motion="off"] .ov-hero-progress-fill::after,
+[data-motion="off"] .ov-quick-shortcuts .ov-shortcut-icon,
+[data-motion="off"] .btn-primary::after {
+  animation: none !important;
+}
+
+[data-motion="off"] .ambient-particles {
+  display: none !important;
+}
+
+[data-motion="off"] .scroll-reveal-pending {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-aurora,
+  .ambient-mote,
+  .ov-live-card::after,
+  .ov-live-card::before,
+  .ov-ecg-bg path,
+  .ov-hero-progress-fill::after,
+  .ov-quick-shortcuts .ov-shortcut-icon,
+  .btn-primary::after {
+    animation: none !important;
+  }
+}

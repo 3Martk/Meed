@@ -3156,7 +3156,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v31') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v32') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -3538,6 +3538,15 @@
         <div class="ambient-backdrop" aria-hidden="true">
           <div class="ambient-aurora ambient-aurora-a"></div>
           <div class="ambient-aurora ambient-aurora-b"></div>
+          <div class="ambient-aurora ambient-aurora-c"></div>
+          <div class="ambient-particles">
+            <span class="ambient-mote"></span>
+            <span class="ambient-mote"></span>
+            <span class="ambient-mote"></span>
+            <span class="ambient-mote"></span>
+            <span class="ambient-mote"></span>
+            <span class="ambient-mote"></span>
+          </div>
           <div class="ambient-wallpaper"></div>
         </div>
       `);
@@ -4001,6 +4010,9 @@
     return `<section class="page-view">
       <!-- 1. Live Now / Next Class Smart Card -->
       <section class="ov-live-card">
+        <svg class="ov-ecg-bg" viewBox="0 0 200 46" aria-hidden="true">
+          <path d="M0,26 L36,26 L46,26 L54,18 L62,26 L74,26 L82,6 L90,40 L98,16 L106,26 L124,26 L134,19 L144,26 L200,26" />
+        </svg>
         <div style="min-width:0">
           <div class="ov-live-meta">
             <span class="pill ${live.state === 'live' ? 'success' : 'blue'}"><span class="live-dot" style="width:7px;height:7px;margin-right:4px"></span>${esc(live.label)}</span>
@@ -7362,6 +7374,73 @@
       target.appendChild(ripple);
       setTimeout(() => ripple.remove(), 540);
     }, { passive: true });
+
+    // 3. Subtle 3D Magnetic Card Tilt on Desktop Pointer
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const TILT_SEL = '.ov-shortcut-btn, .course-card, .theme-card-btn';
+      let activeTiltCard = null;
+      let tiltRaf = 0;
+
+      document.addEventListener('pointermove', (e) => {
+        if (getPrefs().motion === false) return;
+        const card = e.target?.closest?.(TILT_SEL);
+        if (activeTiltCard && activeTiltCard !== card) {
+          activeTiltCard.classList.remove('kinetic-tilt-active');
+          activeTiltCard.style.transform = '';
+          activeTiltCard = null;
+        }
+        if (!card) return;
+        activeTiltCard = card;
+        if (tiltRaf) return;
+        tiltRaf = requestAnimationFrame(() => {
+          tiltRaf = 0;
+          if (!activeTiltCard) return;
+          const r = activeTiltCard.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          const rx = (-py * 5.5).toFixed(2);
+          const ry = (px * 5.5).toFixed(2);
+          activeTiltCard.classList.add('kinetic-tilt-active');
+          activeTiltCard.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -2px, 0)`;
+        });
+      }, { passive: true });
+
+      document.addEventListener('pointerout', (e) => {
+        if (!activeTiltCard) return;
+        if (!e.relatedTarget || !activeTiltCard.contains(e.relatedTarget)) {
+          activeTiltCard.classList.remove('kinetic-tilt-active');
+          activeTiltCard.style.transform = '';
+          activeTiltCard = null;
+        }
+      }, { passive: true });
+    }
+  }
+
+  function initScrollReveal(root = document) {
+    if (getPrefs().motion === false || typeof IntersectionObserver === 'undefined') return;
+    const items = $$('.panel, .course-card, .qa-thread-card, .material-file-card, .schedule-card, .seminar-card', root);
+    const vh = window.innerHeight || 800;
+    const toObserve = [];
+    items.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > vh + 24) {
+        el.classList.add('scroll-reveal-pending');
+        toObserve.push(el);
+      }
+    });
+    if (!toObserve.length) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.remove('scroll-reveal-pending');
+        el.classList.add('scroll-reveal-in');
+        io.unobserve(el);
+        setTimeout(() => el.classList.remove('scroll-reveal-in'), 520);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+    toObserve.forEach((el) => io.observe(el));
   }
 
   // ==========================================================================
@@ -7402,6 +7481,7 @@
     renderBroadcastBanner();
     if (isAr()) localizeDom(fullLocale ? document.body : ($('#mainPageContent') || document.body));
     applyStaggerEntrance($('#mainPageContent') || document);
+    initScrollReveal($('#mainPageContent') || document);
   }
 
   function navigateToPage(href, push = true) {
