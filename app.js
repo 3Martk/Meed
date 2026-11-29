@@ -3156,7 +3156,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v29') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v30') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -6829,11 +6829,21 @@
     if (!$('[data-settings-tab]')) return;
     const updateSettingsGlide = setupVerticalGlide($('#settingsNavList'), '[data-settings-tab]', 'settings-glide-pill');
 
+    let updateThemeAnimGlideRef = null;
+    let updateLangGlideRef = null;
+
     $$('[data-settings-tab]').forEach((btn) => btn.addEventListener('click', () => {
       $$('[data-settings-tab]').forEach((b) => b.classList.toggle('active', b === btn));
       $$('[data-settings-section]').forEach((sec) => sec.classList.toggle('active', sec.dataset.settingsSection === btn.dataset.settingsTab));
+      if (window.innerWidth <= 820) {
+        try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+      }
       enhanceCrystalSliders();
       updateSettingsGlide(true);
+      requestAnimationFrame(() => {
+        if (typeof updateThemeAnimGlideRef === 'function') updateThemeAnimGlideRef(false);
+        if (typeof updateLangGlideRef === 'function') updateLangGlideRef(false);
+      });
     }));
 
     $$('[data-theme-pick]').forEach((btn) => btn.addEventListener('click', (e) => {
@@ -6845,6 +6855,7 @@
     }));
 
     const updateThemeAnimGlide = setupHorizontalGlide($('#themeAnimGroup'), '[data-theme-anim]');
+    updateThemeAnimGlideRef = updateThemeAnimGlide;
     $$('[data-theme-anim]').forEach((btn) => btn.addEventListener('click', () => {
       const style = btn.dataset.themeAnim || 'circle';
       updatePreferences({ themeAnim: style });
@@ -6905,6 +6916,7 @@
     });
 
     const updateLangGlide = setupHorizontalGlide($('#langSettingsGroup'), '[data-lang-pick]');
+    updateLangGlideRef = updateLangGlide;
     $$('[data-lang-pick]').forEach((btn) => btn.addEventListener('click', () => {
       const targetLang = btn.dataset.langPick;
       if ((targetLang === 'ar') === isAr()) return;

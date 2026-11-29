@@ -5679,3 +5679,216 @@ html[data-blur-zero="1"] .qa-thread-card {
     -webkit-backdrop-filter: blur(min(max(12px, var(--glass-blur)), 16px)) !important;
   }
 }
+
+/* ==========================================================================
+   v30 Comprehensive Mobile Polish (Settings, Sliders, Pills, Cards & Tabs)
+   ========================================================================== */
+
+/* Make custom color picker circular to match accent dots on all screens */
+#customAccentInput,
+#profileRingColor {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--line-strong) !important;
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  flex: none;
+}
+
+#customAccentInput::-webkit-color-swatch-wrapper,
+#profileRingColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#customAccentInput::-webkit-color-swatch,
+#profileRingColor::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+#customAccentInput::-moz-color-swatch,
+#profileRingColor::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+@media (max-width: 820px) {
+  /* Better internal breathing room on mobile panels & headers */
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .panel-head {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* Sleek horizontal scrollable pill bar for Settings tabs */
+  .settings-nav {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+  }
+
+  .settings-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .settings-nav button {
+    width: auto !important;
+    flex: none !important;
+    white-space: nowrap !important;
+    padding: 9px 13px !important;
+    font-size: 0.73rem !important;
+    transform: none !important;
+  }
+
+  .settings-nav button.active {
+    transform: none !important;
+  }
+
+  /* Compact 3-column Theme Palette row on mobile (all 3 themes side-by-side) */
+  .theme-grid-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .theme-card-btn {
+    padding: 8px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+  }
+
+  .theme-swatch-preview {
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+
+  .theme-card-btn strong {
+    font-size: 0.69rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .theme-card-btn small {
+    display: none !important;
+  }
+
+  /* Compact 2-column Font grid on mobile */
+  .font-grid-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+
+  .font-card-btn {
+    padding: 12px !important;
+    border-radius: 15px !important;
+  }
+
+  .font-preview-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+  }
+
+  /* Fix squished Setting Rows: stack vertically by default on mobile */
+  .setting-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 14px 0 !important;
+  }
+
+  /* Keep toggle-switch & status-pill rows neatly side-by-side */
+  .setting-row:has(> .toggle),
+  .setting-row:has(> .pill) {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+
+  .setting-row:has(> .toggle) > div:first-child,
+  .setting-row:has(> .pill) > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* Fix Theme Switch Animation overlapping text: exact 3-column equal grid */
+  .theme-anim-group {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    padding: 4px !important;
+    gap: 2px !important;
+  }
+
+  .theme-anim-btn {
+    width: 100% !important;
+    padding: 8px 4px !important;
+    font-size: 0.69rem !important;
+    text-align: center !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Full-width Language segmented control on mobile */
+  #langSettingsGroup {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+
+  #langSettingsGroup .filter-chip {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Full-width comfortable touch sliders */
+  .range-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 12px !important;
+  }
+
+  .range-value {
+    min-width: 42px;
+  }
+
+  /* Full-width Accent Swatches bar */
+  .accent-swatches {
+    width: 100%;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+
+  /* Full-width dropdowns & search inputs across Settings, Database & Q&A */
+  .setting-row .dr-select,
+  .setting-row .select,
+  #wallpaperPresetSelect,
+  #contentWidthSelect,
+  #defaultGroupSelect,
+  #materialSearchInput,
+  #qaSearchInput,
+  #qaSubjectFilter {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .setting-row > .btn,
+  .modal-actions .btn {
+    justify-content: center;
+  }
+}
