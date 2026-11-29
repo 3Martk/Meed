@@ -5116,7 +5116,7 @@ html, body, .app-shell, .main-shell, .page-content, .page-view {
   overflow-x: clip;
 }
 
-.panel,
+.panel:not(.settings-nav),
 .ov-live-card,
 .ov-shortcut-btn,
 .schedule-mini,
@@ -5891,4 +5891,656 @@ html[data-blur-zero="1"] .qa-thread-card {
   .modal-actions .btn {
     justify-content: center;
   }
+}
+
+/* ==========================================================================
+   v31 — 180° REDESIGN: OBSIDIAN BENTO & KINETIC STUDIO EDITION
+   Architectural Surfaces · Luminous Hairlines · Cursor Spotlight · GPU Motion
+   ========================================================================== */
+
+/* 1. Re-Engineered Luxury Theme Palettes */
+:root,
+[data-theme="oled-black"] {
+  --bg: #040508;
+  --bg-2: #080a10;
+  --surface: rgba(13, 15, 22, var(--glass-alpha));
+  --surface-2: #12151f;
+  --surface-3: #191d2b;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --bento-rim: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 14px 36px rgba(0, 0, 0, 0.52);
+  --bento-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 44px rgba(0, 0, 0, 0.65);
+  --spotlight-color: rgba(96, 165, 250, 0.14);
+  --grid-dot: rgba(255, 255, 255, 0.045);
+  --dock-bg: rgba(11, 13, 20, 0.88);
+  --dock-border: rgba(255, 255, 255, 0.14);
+  --crystal-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.07) 100%);
+  --crystal-border: rgba(255, 255, 255, 0.18);
+  --crystal-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --hero-gradient: radial-gradient(120% 140% at 0% 0%, rgba(59, 130, 246, 0.24) 0%, rgba(99, 102, 241, 0.12) 38%, rgba(13, 15, 22, 0.96) 76%);
+}
+
+[data-theme="frosted-light"] {
+  --bg: #d5d9e2;
+  --bg-2: #c8cdd8;
+  --surface: rgba(235, 238, 244, var(--glass-alpha));
+  --surface-2: rgba(224, 228, 236, 0.94);
+  --surface-3: rgba(213, 218, 228, 0.98);
+  --ink: #0b1120;
+  --muted: #475569;
+  --muted-2: #64748b;
+  --line: rgba(15, 23, 42, 0.11);
+  --line-strong: rgba(15, 23, 42, 0.20);
+  --bento-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 30px rgba(15, 23, 42, 0.09);
+  --bento-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 36px rgba(15, 23, 42, 0.13);
+  --spotlight-color: rgba(37, 99, 235, 0.11);
+  --grid-dot: rgba(15, 23, 42, 0.065);
+  --dock-bg: rgba(232, 235, 242, 0.88);
+  --dock-border: rgba(255, 255, 255, 0.78);
+  --crystal-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(228, 232, 240, 0.56) 100%);
+  --crystal-border: rgba(255, 255, 255, 0.88);
+  --crystal-shadow: 0 6px 16px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --hero-gradient: radial-gradient(120% 140% at 0% 0%, rgba(59, 130, 246, 0.16) 0%, rgba(99, 102, 241, 0.09) 40%, rgba(235, 238, 244, 0.96) 78%);
+}
+
+[data-theme="emerald"] {
+  --bg: #030e0b;
+  --bg-2: #061712;
+  --surface: rgba(9, 27, 22, var(--glass-alpha));
+  --surface-2: #0e261f;
+  --surface-3: #15352c;
+  --ink: #ecfdf5;
+  --muted: #86b8a8;
+  --muted-2: #5d8f80;
+  --line: rgba(52, 211, 153, 0.13);
+  --line-strong: rgba(52, 211, 153, 0.25);
+  --bento-rim: inset 0 1px 0 rgba(167, 243, 208, 0.15), 0 14px 36px rgba(0, 0, 0, 0.52);
+  --bento-hover-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.24), 0 20px 44px rgba(0, 0, 0, 0.65);
+  --spotlight-color: rgba(16, 185, 129, 0.16);
+  --grid-dot: rgba(167, 243, 208, 0.055);
+  --dock-bg: rgba(7, 22, 18, 0.88);
+  --dock-border: rgba(52, 211, 153, 0.22);
+  --hero-gradient: radial-gradient(120% 140% at 0% 0%, rgba(16, 185, 129, 0.24) 0%, rgba(6, 182, 212, 0.10) 40%, rgba(9, 27, 22, 0.96) 78%);
+}
+
+/* 2. Architectural Dot-Matrix Canvas & Slow Breathing Aurora Nebula (Pure GPU) */
+.ambient-backdrop {
+  overflow: hidden;
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0),
+    linear-gradient(165deg, var(--bg) 0%, var(--bg-2) 100%) !important;
+  background-size: 26px 26px, 100% 100% !important;
+}
+
+.ambient-aurora {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.48;
+  will-change: transform;
+}
+
+.ambient-aurora-a {
+  width: min(680px, 85vw);
+  height: min(680px, 85vw);
+  top: -220px;
+  left: -140px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 66%);
+  animation: auroraDriftA 18s ease-in-out infinite alternate;
+}
+
+.ambient-aurora-b {
+  width: min(620px, 80vw);
+  height: min(620px, 80vw);
+  bottom: -240px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, transparent 66%);
+  animation: auroraDriftB 22s ease-in-out infinite alternate;
+}
+
+[data-theme="emerald"] .ambient-aurora-b {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 66%);
+}
+
+@keyframes auroraDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(56px, 38px, 0) scale(1.12); }
+}
+
+@keyframes auroraDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-48px, -36px, 0) scale(1.1); }
+}
+
+/* 3. Sculpted Bento Architecture & Cursor-Tracking Luminous Spotlight */
+.panel,
+.ov-live-card,
+.ov-shortcut-btn,
+.course-card,
+.material-file-card,
+.qa-thread-card,
+.qa-mini-stat,
+.stat-card,
+.hero-card,
+.seminar-card,
+.profile-stat {
+  border-radius: var(--radius) !important;
+  border: 1px solid var(--line);
+  box-shadow: var(--bento-rim);
+  position: relative;
+}
+
+.panel:not(.settings-nav)::after,
+.ov-shortcut-btn::after,
+.course-card::after,
+.material-file-card::after,
+.qa-thread-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight-color), transparent 60%);
+  transition: opacity 0.26s ease;
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  .panel:hover::after,
+  .ov-shortcut-btn:hover::after,
+  .course-card:hover::after,
+  .material-file-card:hover::after,
+  .qa-thread-card:hover::after {
+    opacity: 1;
+  }
+
+  .panel:hover,
+  .course-card:hover,
+  .material-file-card:hover,
+  .qa-thread-card:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+/* 4. Architectural Topbar Command Strip (180° departure from generic pill bubble) */
+.topbar-bar {
+  border-radius: 18px !important;
+  background: var(--dock-bg) !important;
+  border: 1px solid var(--dock-border) !important;
+  box-shadow: var(--bento-rim) !important;
+  padding: 7px 14px;
+}
+
+.topbar-title strong {
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.smart-pill {
+  border-radius: 12px !important;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface-2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.2s var(--spring), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.smart-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent) !important;
+}
+
+.smart-pill.accent-pill {
+  background: linear-gradient(135deg, var(--accent-soft), rgba(59, 130, 246, 0.06)) !important;
+  border-color: rgba(59, 130, 246, 0.34) !important;
+}
+
+/* 5. Pulsing Live Sonar Radar Beacon */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(52, 199, 89, 0.72);
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--green);
+  opacity: 0;
+  pointer-events: none;
+  animation: sonarPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes sonarPing {
+  0%   { transform: scale(0.75); opacity: 0.78; }
+  75%  { transform: scale(2.15); opacity: 0; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+/* 6. Architectural Workspace Sidebar Rail & Glowing Active Edge */
+.sidebar {
+  border-radius: 20px;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  box-shadow: var(--bento-rim);
+}
+
+.brand-mark {
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+  box-shadow: 0 6px 18px var(--accent-soft), inset 0 1px 1px rgba(255, 255, 255, 0.38) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-mark svg {
+  animation: ecgPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes ecgPulse {
+  0%, 82%, 100% { transform: scale(1); }
+  88%           { transform: scale(1.18); }
+  94%           { transform: scale(0.95); }
+}
+
+.sidebar-nav .nav-link {
+  border-radius: 13px !important;
+  transition: color 0.18s ease, transform 0.2s var(--spring), background-color 0.18s ease;
+}
+
+.sidebar-nav .nav-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 10px var(--accent);
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.26s var(--spring), opacity 0.2s ease;
+}
+
+.sidebar-nav .nav-link.active::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.nav-glide-pill {
+  border-radius: 13px !important;
+}
+
+/* 7. Cinematic Bento Hero Command Banner (Overview) */
+.ov-live-card {
+  background: var(--hero-gradient) !important;
+  border: 1px solid var(--line-strong) !important;
+  padding: 22px 24px !important;
+  overflow: hidden !important;
+  position: relative;
+}
+
+.ov-live-card::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -60%;
+  width: 48%;
+  height: 180%;
+  background: linear-gradient(108deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: heroSheen 8.5s ease-in-out infinite;
+}
+
+@keyframes heroSheen {
+  0%, 62% { transform: translate3d(-40%, 0, 0) skewX(-20deg); opacity: 0; }
+  74%     { opacity: 1; }
+  100%    { transform: translate3d(420%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+
+.ov-live-title {
+  font-size: clamp(1.22rem, 2.2vw, 1.62rem) !important;
+  letter-spacing: -0.035em !important;
+  font-weight: 800 !important;
+  margin: 10px 0 6px !important;
+}
+
+.ov-hero-progress {
+  margin-top: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+}
+
+.ov-hero-progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  overflow: hidden;
+  position: relative;
+}
+
+.ov-hero-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #38bdf8, var(--accent-2));
+  box-shadow: 0 0 12px var(--accent-soft);
+  transform-origin: left center;
+  animation: progressSweepIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes progressSweepIn {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.ov-hero-progress-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 8. Four Signature Colored Kinetic Bento Shortcut Tiles */
+.ov-quick-shortcuts {
+  gap: 12px !important;
+}
+
+.ov-shortcut-btn {
+  padding: 14px 15px !important;
+  background: var(--surface) !important;
+  transition: transform 0.24s var(--spring), border-color 0.2s ease, box-shadow 0.24s ease !important;
+  overflow: hidden;
+}
+
+.ov-shortcut-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--bento-hover-shadow);
+}
+
+.ov-shortcut-btn:active {
+  transform: scale(0.97);
+}
+
+.ov-shortcut-icon {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
+  transition: transform 0.28s var(--spring), box-shadow 0.24s ease;
+}
+
+.ov-shortcut-btn:hover .ov-shortcut-icon {
+  transform: scale(1.09) rotate(-4deg);
+}
+
+/* Signature color accents for each of the 4 bento tiles */
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(1) .ov-shortcut-icon {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(59, 130, 246, 0.08)) !important;
+  color: #60a5fa !important;
+  border: 1px solid rgba(59, 130, 246, 0.32);
+}
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(1):hover { border-color: rgba(59, 130, 246, 0.45) !important; }
+
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(2) .ov-shortcut-icon {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(6, 182, 212, 0.08)) !important;
+  color: #22d3ee !important;
+  border: 1px solid rgba(6, 182, 212, 0.32);
+}
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(2):hover { border-color: rgba(6, 182, 212, 0.45) !important; }
+
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(3) .ov-shortcut-icon {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08)) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(3):hover { border-color: rgba(16, 185, 129, 0.45) !important; }
+
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(4) .ov-shortcut-icon {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(139, 92, 246, 0.08)) !important;
+  color: #a78bfa !important;
+  border: 1px solid rgba(139, 92, 246, 0.32);
+}
+.ov-quick-shortcuts .ov-shortcut-btn:nth-child(4):hover { border-color: rgba(139, 92, 246, 0.45) !important; }
+
+[data-theme="frosted-light"] .ov-quick-shortcuts .ov-shortcut-btn:nth-child(1) .ov-shortcut-icon { color: #2563eb !important; }
+[data-theme="frosted-light"] .ov-quick-shortcuts .ov-shortcut-btn:nth-child(2) .ov-shortcut-icon { color: #0891b2 !important; }
+[data-theme="frosted-light"] .ov-quick-shortcuts .ov-shortcut-btn:nth-child(3) .ov-shortcut-icon { color: #059669 !important; }
+[data-theme="frosted-light"] .ov-quick-shortcuts .ov-shortcut-btn:nth-child(4) .ov-shortcut-icon { color: #7c3aed !important; }
+
+/* 9. Tabular Instrument Typography & Tactile Rows */
+.schedule-row time,
+.schedule-card time,
+.qa-mini-stat strong,
+.stat-card strong,
+.nav-badge,
+.range-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-row,
+.ov-recent-file-row,
+.material-row,
+.recap-item {
+  border-radius: 15px !important;
+  transition: transform 0.22s var(--spring), border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.schedule-row:active,
+.ov-recent-file-row:active,
+.material-file-card:active {
+  transform: scale(0.985) !important;
+}
+
+.btn {
+  border-radius: 13px !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+  box-shadow: 0 6px 20px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+}
+
+.btn:active {
+  transform: scale(0.96) !important;
+}
+
+.btn-icon {
+  border-radius: 13px !important;
+}
+
+/* 10. Tactile Radial Tap Ripple (GPU-only, strictly clipped inside every target) */
+.btn,
+.ov-shortcut-btn,
+.schedule-row,
+.ov-recent-file-row,
+.subject-folder,
+.theme-card-btn,
+.day-tab {
+  position: relative;
+  overflow: hidden;
+}
+.kinetic-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 55%, transparent 72%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform, opacity;
+  animation: kineticRippleOut 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+[data-theme="frosted-light"] .kinetic-ripple {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(37, 99, 235, 0.04) 55%, transparent 72%);
+}
+
+@keyframes kineticRippleOut {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* 11. Staggered Cascade Entrance Animation */
+@keyframes bentoRiseIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stagger-item {
+  animation: bentoRiseIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+/* 12. Spring Modal Pop & Illuminated Toast */
+.modal-backdrop {
+  z-index: 100 !important;
+}
+
+.modal-backdrop.open .modal-box {
+  animation: modalSpringIn 0.32s cubic-bezier(0.34, 1.38, 0.64, 1) both;
+  border-radius: 22px !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+@keyframes modalSpringIn {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.toast {
+  z-index: 120 !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transition: transform 0.32s var(--spring), opacity 0.24s ease !important;
+}
+
+/* 13. Luxury 180° Login Stage */
+.auth-single-card {
+  border-radius: 24px !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: var(--bento-rim) !important;
+  position: relative;
+  overflow: hidden;
+  animation: bentoRiseIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-single-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), #38bdf8, var(--accent-2), transparent);
+  opacity: 0.9;
+}
+
+/* 14. Reimagined Mobile Island Dock (Glowing Top Active Bar + Soft Underglow) */
+@media (max-width: 820px) {
+  .topbar-bar {
+    border-radius: 16px !important;
+  }
+
+  .mobile-live-strip {
+    border-radius: 14px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line-strong) !important;
+    box-shadow: var(--bento-rim);
+  }
+
+  .mobile-dock {
+    border-radius: 22px !important;
+    background: var(--dock-bg) !important;
+    border: 1px solid var(--dock-border) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    padding: 6px 6px !important;
+  }
+
+  .dock-crystal-lens {
+    border-radius: 15px !important;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+    border: 1px solid rgba(96, 165, 250, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 16px var(--accent-soft) !important;
+  }
+
+  .mobile-dock a::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 22px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #38bdf8);
+    box-shadow: 0 0 10px var(--accent);
+    transform: translateX(-50%) scaleX(0);
+    opacity: 0;
+    transition: transform 0.28s var(--spring), opacity 0.2s ease;
+  }
+
+  .mobile-dock a.active::after {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 1;
+  }
+
+  .ov-live-card {
+    padding: 18px 16px !important;
+  }
+
+  .ov-quick-shortcuts {
+    gap: 9px !important;
+  }
+
+  .ov-shortcut-btn {
+    padding: 12px 11px !important;
+  }
+
+  .ov-shortcut-icon {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+  }
+}
+
+/* Disable all kinetic effects cleanly when user switches Motion OFF in Settings */
+[data-motion="off"] .ambient-aurora,
+[data-motion="off"] .ov-live-card::before,
+[data-motion="off"] .live-dot::after,
+[data-motion="off"] .brand-mark svg,
+[data-motion="off"] .stagger-item,
+[data-motion="off"] .ov-hero-progress-fill {
+  animation: none !important;
+}
+
+[data-motion="off"] .kinetic-ripple {
+  display: none !important;
 }

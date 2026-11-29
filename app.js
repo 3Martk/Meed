@@ -3156,7 +3156,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v30') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v31') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -3535,7 +3535,11 @@
   function mountBackdrop() {
     if (!$('.ambient-backdrop')) {
       document.body.insertAdjacentHTML('afterbegin', `
-        <div class="ambient-backdrop" aria-hidden="true"><div class="ambient-wallpaper"></div></div>
+        <div class="ambient-backdrop" aria-hidden="true">
+          <div class="ambient-aurora ambient-aurora-a"></div>
+          <div class="ambient-aurora ambient-aurora-b"></div>
+          <div class="ambient-wallpaper"></div>
+        </div>
       `);
     }
   }
@@ -4005,6 +4009,13 @@
           </div>
           <h2 class="ov-live-title">${esc(live.short)}</h2>
           <p class="ov-live-sub">${esc(live.detail || `Academic Week ${weekInfo.academicWeek} · ${weekInfo.rangeLabel}`)}</p>
+          ${live.todayTotal > 0 ? `
+          <div class="ov-hero-progress" aria-label="Today's class progress">
+            <div class="ov-hero-progress-track">
+              <div class="ov-hero-progress-fill" style="width:${Math.round((live.todayDone / live.todayTotal) * 100)}%"></div>
+            </div>
+            <span class="ov-hero-progress-label">${live.todayDone}/${live.todayTotal} ${isAr() ? 'اليوم' : 'today'}</span>
+          </div>` : ''}
         </div>
         <div class="ov-live-actions">
           <a class="btn btn-primary btn-sm" href="schedule.html">${icon('calendar')} Live Schedule</a>
@@ -7287,6 +7298,72 @@
     });
   }
 
+
+  // ==========================================================================
+  // v31 KineticUI Motion Engine (120fps Spotlight, Tap Ripples & Stagger Cascade)
+  // ==========================================================================
+  function applyStaggerEntrance(root = document) {
+    if (getPrefs().motion === false) return;
+    const targets = $$(
+      '.ov-live-card, .ov-shortcut-btn, .dashboard-grid > .panel, .page-view > .panel, .course-card, .qa-mini-stat, .qa-thread-card, .subject-folder, .material-file-card, .schedule-card, .theme-card-btn',
+      root
+    );
+    targets.slice(0, 14).forEach((el, idx) => {
+      el.classList.remove('stagger-item');
+      el.style.setProperty('--stagger-delay', `${Math.min(idx * 36, 300)}ms`);
+      void el.offsetWidth;
+      el.classList.add('stagger-item');
+      el.addEventListener('animationend', () => el.classList.remove('stagger-item'), { once: true });
+    });
+  }
+
+  function initKineticEngine() {
+    if (window.__dr221KineticBound) return;
+    window.__dr221KineticBound = true;
+
+    // 1. Desktop GPU Cursor Spotlight (rAF-throttled, zero layout thrash)
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let rafId = 0;
+      let lastEvt = null;
+      const SPOT_SEL = '.panel:not(.settings-nav), .ov-shortcut-btn, .course-card, .material-file-card, .qa-thread-card';
+
+      document.addEventListener('pointermove', (e) => {
+        if (getPrefs().motion === false) return;
+        lastEvt = e;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (!lastEvt) return;
+          const card = lastEvt.target?.closest?.(SPOT_SEL);
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${Math.round(lastEvt.clientX - rect.left)}px`);
+          card.style.setProperty('--my', `${Math.round(lastEvt.clientY - rect.top)}px`);
+        });
+      }, { passive: true });
+    }
+
+    // 2. Universal Tactile Radial Tap Ripple (Mobile + Desktop)
+    const RIPPLE_SEL = '.btn, .ov-shortcut-btn, .schedule-row, .ov-recent-file-row, .subject-folder, .theme-card-btn, .day-tab';
+    document.addEventListener('pointerdown', (e) => {
+      if (getPrefs().motion === false) return;
+      if (e.button && e.button !== 0) return;
+      const target = e.target?.closest?.(RIPPLE_SEL);
+      if (!target || target.disabled) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const size = Math.max(rect.width, rect.height) * 1.9;
+      const ripple = document.createElement('span');
+      ripple.className = 'kinetic-ripple';
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left}px`;
+      ripple.style.top = `${e.clientY - rect.top}px`;
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 540);
+    }, { passive: true });
+  }
+
   // ==========================================================================
   // Instant Zero-Reload SPA Navigation Engine (v25 Native App Feel)
   // ==========================================================================
@@ -7324,6 +7401,7 @@
     enhanceCrystalSliders();
     renderBroadcastBanner();
     if (isAr()) localizeDom(fullLocale ? document.body : ($('#mainPageContent') || document.body));
+    applyStaggerEntrance($('#mainPageContent') || document);
   }
 
   function navigateToPage(href, push = true) {
@@ -7444,6 +7522,8 @@
 
   if (page === 'login' || !current) {
     renderLoginPage();
+    mountBackdrop();
+    if (typeof initKineticEngine === 'function') initKineticEngine();
     return;
   }
 
@@ -7453,6 +7533,7 @@
   initMobileDockGlide();
   bindCommon();
   bindSpaNavigation();
+  initKineticEngine();
   initPWA();
   syncRemoteMaterials();
   HubSync.pull();
