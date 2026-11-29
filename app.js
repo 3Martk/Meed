@@ -1057,6 +1057,8 @@
     root.style.setProperty('--ui-scale', String(p.scale || 1));
     root.style.setProperty('--content-max', `${p.contentWidth || 1460}px`);
     root.style.setProperty('--wallpaper-url', p.wallpaper ? `url("${p.wallpaper}")` : 'none');
+    root.dataset.hasWallpaper = p.wallpaper ? '1' : '0';
+    root.dataset.blurZero = Number(p.glassBlur ?? 18) <= 0 ? '1' : '0';
   }
 
   function updatePreferences(next) {
@@ -1147,7 +1149,7 @@
         });
 
         let keyframes;
-        let duration = 420;
+        let duration = 360;
         let easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
         if (animStyle === 'wave') {
@@ -1158,7 +1160,7 @@
               'ellipse(155% 138% at 50% 0%)'
             ]
           };
-          duration = 460;
+          duration = 400;
         } else if (animStyle === 'side') {
           // Curved wave sweeping smoothly from the right edge across the screen
           keyframes = {
@@ -1167,7 +1169,7 @@
               'ellipse(145% 155% at 100% 50%)'
             ]
           };
-          duration = 430;
+          duration = 370;
         } else {
           // Classic Telegram-style big expanding circle right from the tapped button
           keyframes = {
@@ -1176,7 +1178,7 @@
               `circle(${Math.ceil(endRadius)}px at ${x}px ${y}px)`
             ]
           };
-          duration = 420;
+          duration = 360;
         }
 
         vt.ready.then(() => {
@@ -1768,26 +1770,16 @@
     const h = targetEl.offsetHeight;
     if (w <= 0 || h <= 0) return;
 
+    if (stretchAxis === 'none') {
+      pill.style.transition = 'none';
+    }
     pill.style.width = `${w}px`;
     pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     pill.style.opacity = '1';
-
-    if (stretchAxis === 'x') {
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scaleX(1.08) scaleY(0.95)`;
-      triggerLensSheen(pill);
-      clearTimeout(pill.__settleTimer);
-      pill.__settleTimer = setTimeout(() => {
-        pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.03)`;
-      }, 200);
-    } else if (stretchAxis === 'y') {
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scaleX(0.97) scaleY(1.06)`;
-      triggerLensSheen(pill);
-      clearTimeout(pill.__settleTimer);
-      pill.__settleTimer = setTimeout(() => {
-        pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.025)`;
-      }, 200);
-    } else {
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.025)`;
+    if (stretchAxis === 'none') {
+      void pill.offsetWidth;
+      pill.style.transition = '';
     }
   }
 
@@ -3164,7 +3156,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v28') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v29') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

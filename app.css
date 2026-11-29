@@ -1601,7 +1601,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 15px;
   background: var(--surface-2);
-  transition: all 0.22s var(--transition);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .schedule-row:hover {
@@ -5581,4 +5581,101 @@ html.theme-switching .sidebar {
   pointer-events: none;
   will-change: transform, opacity;
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+/* ==========================================================================
+   v29 Desktop & Laptop 60fps Glass Mode Optimization (Zero Nested Blur Lag)
+   ========================================================================== */
+
+/* 1. Eliminate expensive nested backdrop-filter inside already-frosted bars/panels */
+.crystal-lens,
+.btn-icon,
+.smart-pill,
+.toggle-knob,
+.crystal-slider-thumb {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.crystal-lens {
+  will-change: transform;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.2s ease,
+    height 0.2s ease,
+    opacity 0.16s ease !important;
+}
+
+.crystal-lens::after {
+  display: none !important;
+}
+
+/* 2. Keep real GPU-capped frosted blur ONLY on floating chrome (topbar, sidebar, menus, modals, dock) */
+.sidebar,
+.topbar-bar,
+.mobile-dock,
+.dr-select-menu,
+.mention-popup,
+.modal-backdrop {
+  backdrop-filter: blur(min(var(--glass-blur), 12px)) !important;
+  -webkit-backdrop-filter: blur(min(var(--glass-blur), 12px)) !important;
+}
+
+.modal-backdrop {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* 3. Scrolling content cards: zero redundant multi-panel Gaussian blur passes over smooth gradients!
+      Real blur turns on automatically ONLY when a custom photo wallpaper is active, capped at 10px. */
+html[data-has-wallpaper="0"] .panel,
+html[data-has-wallpaper="0"] .hero-card,
+html[data-has-wallpaper="0"] .stat-card,
+html[data-has-wallpaper="0"] .qa-mini-stat,
+html[data-has-wallpaper="0"] .qa-thread-card,
+html[data-has-wallpaper="0"] .ov-live-card,
+html[data-has-wallpaper="0"] .ov-shortcut-btn,
+html[data-has-wallpaper="0"] .auth-card,
+html[data-has-wallpaper="0"] .login-glass-card,
+html[data-has-wallpaper="0"] .course-card,
+html[data-has-wallpaper="0"] .seminar-card,
+html[data-has-wallpaper="0"] .profile-stat,
+html[data-has-wallpaper="0"] .broadcast-banner,
+html[data-has-wallpaper="0"] .qa-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-has-wallpaper="1"] .panel,
+html[data-has-wallpaper="1"] .hero-card,
+html[data-has-wallpaper="1"] .stat-card,
+html[data-has-wallpaper="1"] .qa-mini-stat,
+html[data-has-wallpaper="1"] .qa-thread-card,
+html[data-has-wallpaper="1"] .ov-live-card,
+html[data-has-wallpaper="1"] .ov-shortcut-btn,
+html[data-has-wallpaper="1"] .auth-card,
+html[data-has-wallpaper="1"] .login-glass-card {
+  backdrop-filter: blur(min(var(--glass-blur), 10px)) !important;
+  -webkit-backdrop-filter: blur(min(var(--glass-blur), 10px)) !important;
+}
+
+/* When Backdrop Blur slider is set to 0px, turn off blur everywhere cleanly */
+html[data-blur-zero="1"] .sidebar,
+html[data-blur-zero="1"] .topbar-bar,
+html[data-blur-zero="1"] .mobile-dock,
+html[data-blur-zero="1"] .panel,
+html[data-blur-zero="1"] .hero-card,
+html[data-blur-zero="1"] .stat-card,
+html[data-blur-zero="1"] .qa-mini-stat,
+html[data-blur-zero="1"] .qa-thread-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep mobile open sidebar crisp & readable with capped 14px blur */
+@media (max-width: 820px) {
+  .sidebar {
+    backdrop-filter: blur(min(max(12px, var(--glass-blur)), 16px)) !important;
+    -webkit-backdrop-filter: blur(min(max(12px, var(--glass-blur)), 16px)) !important;
+  }
 }
