@@ -3283,7 +3283,7 @@
   function initPWA() {
     if ('caches' in window) {
       caches.keys().then((keys) => {
-        keys.forEach((k) => { if (k !== 'dr221-pwa-v35') caches.delete(k).catch(() => {}); });
+        keys.forEach((k) => { if (k !== 'dr221-pwa-v36') caches.delete(k).catch(() => {}); });
       }).catch(() => {});
     }
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -3811,9 +3811,6 @@
           <div class="social-auth-grid">
             <button type="button" class="social-auth-btn" data-social-provider="google">
               ${googleSvg}<span>Google</span>
-            </button>
-            <button type="button" class="social-auth-btn" data-social-provider="microsoft">
-              ${microsoftSvg}<span>Microsoft</span>
             </button>
             <button type="button" class="social-auth-btn" data-social-provider="telegram">
               ${telegramSvg}<span>Telegram</span>
