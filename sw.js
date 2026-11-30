@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dr221-pwa-v34';
+const CACHE_NAME = 'dr221-pwa-v35';
 const STATIC_ASSETS = [
   './',
   './dashboard.html',
@@ -12,8 +12,8 @@ const STATIC_ASSETS = [
   './settings.html',
   './admin.html',
   './login.html',
-  './app.css?v=20261130-34',
-  './app.js?v=20261130-34',
+  './app.css?v=20261130-35',
+  './app.js?v=20261130-35',
   './manifest.json',
   './assets/icon.svg'
 ];
